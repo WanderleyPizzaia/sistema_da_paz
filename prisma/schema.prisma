@@ -383,3 +383,15 @@ model QrWhatsappPosto {
   posto Posto @relation(fields: [postoId], references: [id], onDelete: Cascade)
   acessos Int @default(0)
 }
+
+// Última importação válida por tipo e ativo da Meta.
+model MetaSnapshot {
+  fonte         String
+  ativoId       String
+  dados         Json?
+  sincronizado  DateTime?
+  erro          String?
+  bloqueadoAte  DateTime?
+
+  @@id([fonte, ativoId])
+}

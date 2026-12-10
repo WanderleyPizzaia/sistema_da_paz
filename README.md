@@ -123,3 +123,56 @@ npm run db:seed    # repovoa exemplos
 npm run db:reset   # apaga e recria o banco do zero
 npm run build      # build de produção
 ```
+
+## Meta Business
+
+No menu **Gestão → Meta Business**, Administrador e Marketing podem
+sincronizar e consultar os ativos da rede. Configure uma Página do Facebook,
+um Instagram profissional e uma conta de anúncios. Cada fonte pode ser
+habilitada separadamente.
+
+| Variável | O que configurar no servidor |
+| --- | --- |
+| `META_APP_SECRET` | Segredo do app no Meta for Developers. Todos os tokens devem pertencer ao mesmo app. |
+| `META_GRAPH_VERSION` | Versão da API. O padrão é `v25.0`. |
+| `META_PAGE_ID` e `META_PAGE_ACCESS_TOKEN` | ID da Página e token da própria Página com `pages_read_engagement`. |
+| `META_INSTAGRAM_ID` e `META_INSTAGRAM_ACCESS_TOKEN` | ID do Instagram profissional vinculado à Página e token de usuário do Facebook Login com `instagram_basic` e `pages_read_engagement`. A Meta também pode exigir `ads_read` quando o acesso à Página foi concedido pelo Business Manager. |
+| `META_AD_ACCOUNT_ID` e `META_ADS_ACCESS_TOKEN` | ID da conta de anúncios, com ou sem prefixo `act_`, e token com `ads_read`. Pode usar um usuário do sistema com acesso à conta e ao app. |
+
+1. No [Meta for Developers](https://developers.facebook.com/apps/), crie ou
+   selecione o app da Rede Paz. Autorize o app e os usuários nos ativos.
+   Siga os requisitos de acesso e revisão indicados pela Meta para o app.
+2. Com um token de usuário autorizado com `pages_show_list` e as permissões
+   relevantes, consulte `/me/accounts` no [Graph API Explorer](https://developers.facebook.com/tools/explorer/)
+   para localizar a Página e seu token. Consulte
+   `/{PAGE_ID}?fields=instagram_business_account` com o token de usuário
+   para localizar o ID do Instagram vinculado. A conta de anúncios pode ser
+   identificada nas configurações do negócio no Meta Business.
+3. Preencha o `.env` local ou as variáveis privadas do serviço no EasyPanel.
+   Em desenvolvimento, se o arquivo ainda não existir, use `.env.example`
+   como modelo. Guarde tokens e o segredo do app fora do Git e do chat.
+   Ao renovar um token, atualize a variável e reinicie o serviço.
+4. Execute `npm run db:deploy`, reinicie o CRM, abra **Meta Business** e
+   clique em **Sincronizar agora**. Confira a atualização de cada fonte.
+
+O painel guarda a última importação bem-sucedida de cada ativo. Mostra
+seguidores e até 50 publicações retornadas por rede, com curtidas e
+comentários do Instagram quando disponíveis. Para anúncios, mostra
+alcance pago, impressões, cliques, CTR e frequência média dos últimos 30
+dias completos no fuso da conta, com detalhamento por anúncio. A importação tem
+limite de 20 páginas por consulta. Uma falha preserva os dados anteriores.
+
+Para sincronização automática, configure um agendador externo para enviar
+`POST /api/meta-business/sync` à URL do CRM, com HTTPS em produção.
+Use o cabeçalho `Authorization: Bearer <META_SYNC_SECRET>` e guarde o mesmo
+segredo de pelo menos 32 caracteres no servidor e no agendador. A resposta
+lista o resultado por fonte. O endpoint retorna `502` se uma fonte falhar,
+`409` quando há sincronização em andamento sem fontes atualizadas, e
+`503` quando nenhuma fonte está configurada. O endpoint fica desativado
+enquanto `META_SYNC_SECRET` estiver vazio.
+
+Referências da Meta
+[Facebook Pages](https://developers.facebook.com/docs/graph-api/reference/page/published_posts/) ·
+[Instagram com Facebook Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-facebook-login) ·
+[Relatórios de anúncios](https://developers.facebook.com/docs/marketing-api/insights/) ·
+[Tokens de usuário do sistema](https://developers.facebook.com/docs/business-management-apis/system-users/install-apps-and-generate-tokens/).

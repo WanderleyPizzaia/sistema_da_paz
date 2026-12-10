@@ -27,6 +27,7 @@ const SECOES: Secao[] = [
       { href: "/clientes", label: "Clientes", roles: ["ADM", "MARKETING"] },
       { href: "/campanhas", label: "Campanhas e sorteios", roles: ["ADM", "MARKETING"] },
       { href: "/whatsapp", label: "WhatsApp", roles: ["ADM", "MARKETING"] },
+      { href: "/meta-business", label: "Redes Sociais", roles: ["ADM", "MARKETING"] },
       { href: "/postos", label: "Postos" },
     ],
   },
