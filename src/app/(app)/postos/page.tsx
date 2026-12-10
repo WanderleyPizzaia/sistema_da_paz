@@ -58,7 +58,12 @@ export default async function PostosPage({ searchParams }: { searchParams: Promi
 
   const comEstop = comFarol.filter((posto) => posto.carregadores > 0).length;
   const visiveis = comFarol.filter((posto) => (!status || posto.farol === status) && (estop !== "1" || posto.carregadores > 0));
-  const rotulos = { VERDE: "Melhor que o mês anterior", AMARELO: "Normal", VERMELHO: "Precisa de ação" };
+  const rotulos: Record<Farol, string> = {
+    VERDE: "Melhor que o mês anterior",
+    AMARELO: "Normal",
+    VERMELHO: "Precisa de ação",
+    NEUTRO: "Normal (neutro)",
+  };
   const pill = "rounded-full border px-4 py-2 text-sm font-semibold";
   const botao = "rounded-xl border px-3 py-2 text-center text-sm font-semibold";
 
