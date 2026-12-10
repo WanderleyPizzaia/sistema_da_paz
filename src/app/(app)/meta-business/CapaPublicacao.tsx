@@ -11,7 +11,7 @@ export default function CapaPublicacao({ imagem, data, posicao }: {
   const mostrarImagem = imagem && imagem !== imagemIndisponivel;
 
   return (
-    <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-violet-950 to-fuchsia-800">
+    <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#1e2962] to-[#30439b]">
       {mostrarImagem ? (
         // eslint-disable-next-line @next/next/no-img-element -- URLs temporárias da Meta são carregadas diretamente pelo navegador.
         <img

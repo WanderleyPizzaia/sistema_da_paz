@@ -12,7 +12,7 @@ const data = new Intl.DateTimeFormat("pt-BR", {
 const mes = new Intl.DateTimeFormat("pt-BR", {
   month: "short", year: "2-digit", timeZone: "America/Sao_Paulo",
 });
-const painel = "rounded-xl border border-gray-200 bg-gray-50 p-4";
+const painel = "rounded-2xl border border-gray-200 bg-gray-50 p-4";
 const titulo = "mb-3 text-sm font-semibold text-gray-900";
 
 function totalDisponivel(publicacoes: Publicacao[], campo: "curtidas" | "comentarios") {
@@ -31,21 +31,11 @@ export default function RelatorioSocial({ dados }: { dados: Social }) {
   const porInteracoes = [...comInteracoes].sort((a, b) =>
     ((b.curtidas ?? 0) + (b.comentarios ?? 0)) - ((a.curtidas ?? 0) + (a.comentarios ?? 0)),
   );
-  const isInstagram = dados.fonte === "instagram";
 
   return (
     <div className="space-y-4">
-      <div className={`flex flex-wrap items-end justify-between gap-3 rounded-xl bg-gradient-to-r px-5 py-5 text-white ${isInstagram ? "from-violet-900 via-fuchsia-800 to-pink-700" : "from-blue-950 to-blue-700"}`}>
-        <div>
-          <p className="text-sm font-medium text-white/90">Total de seguidores</p>
-          <p className="mt-1 text-3xl font-bold tabular-nums sm:text-4xl">
-            {dados.seguidores === null ? "Indisponível" : numero.format(dados.seguidores)}
-          </p>
-        </div>
-        <p className="text-sm text-white/90">{dados.nome}</p>
-      </div>
-
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Indicador rotulo="Seguidores" valor={dados.seguidores} />
         <Indicador rotulo="Publicações importadas" valor={posts.length} />
         <Indicador rotulo="Curtidas registradas" valor={curtidas.cobertura ? curtidas.total : null}
           detalhe={curtidas.cobertura ? `Em ${curtidas.cobertura} de ${posts.length} publicações` : undefined} />
@@ -66,8 +56,8 @@ export default function RelatorioSocial({ dados }: { dados: Social }) {
                 <div className="flex flex-wrap items-center gap-3">
                   <div aria-hidden="true">
                     <Donut centro={numero.format(curtidas.total + comentarios.total)} rotulo="Interações" fatias={[
-                      { label: "Curtidas", valor: curtidas.total, cor: "#a21caf" },
-                      { label: "Comentários", valor: comentarios.total, cor: "#e11d48" },
+                      { label: "Curtidas", valor: curtidas.total, cor: "#304299" },
+                      { label: "Comentários", valor: comentarios.total, cor: "#be1528" },
                     ]} />
                   </div>
                   <dl className="space-y-2 text-sm text-gray-700">
@@ -105,7 +95,7 @@ export default function RelatorioSocial({ dados }: { dados: Social }) {
                         </div>
                       </dl>
                       {post.link && (
-                        <a href={post.link} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-semibold text-gray-900 underline decoration-fuchsia-600 underline-offset-4">
+                        <a href={post.link} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-semibold text-gray-900 underline decoration-[#304299] underline-offset-4">
                           Abrir no Instagram <span aria-hidden="true">↗</span>
                         </a>
                       )}
@@ -129,7 +119,7 @@ function Indicador({ rotulo, valor, detalhe }: { rotulo: string; valor: number |
   return (
     <div className={painel}>
       <dt className="text-xs font-medium text-gray-600">{rotulo}</dt>
-      <dd className="mt-1 text-lg font-semibold tabular-nums text-gray-900">{valor === null ? "—" : numero.format(valor)}</dd>
+      <dd className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{valor === null ? "—" : numero.format(valor)}</dd>
       {detalhe && <dd className="mt-1 text-xs text-gray-500">{detalhe}</dd>}
     </div>
   );
@@ -151,7 +141,7 @@ function PublicacoesPorMes({ posts }: { posts: Publicacao[] }) {
           <li key={chave} className="grid grid-cols-[4rem_1fr_2rem] items-center gap-2">
             <span>{chave}</span>
             <span aria-hidden="true" className="h-2 rounded-full bg-gray-100">
-              <span className="block h-full rounded-full bg-fuchsia-700" style={{ width: `${100 * valor / maior}%` }} />
+              <span className="block h-full rounded-full bg-[#304299]" style={{ width: `${100 * valor / maior}%` }} />
             </span>
             <span className="text-right tabular-nums">{valor}</span>
           </li>
