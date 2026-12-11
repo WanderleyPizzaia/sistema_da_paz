@@ -118,6 +118,23 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: P
     (p) => (p.status[0]?.farol as Farol) === "VERMELHO",
   );
 
+  const postosAtencao = [...precisamAcao, ...semFarol];
+  const limitePostosAtencao = 5;
+  const itemPostoAtencao = (posto: (typeof postosAtencao)[number]) => {
+    const vermelho = posto.status[0]?.farol === "VERMELHO";
+    return (
+      <li key={posto.id}>
+        <Link
+          href={`/postos/${posto.id}`}
+          className={`block rounded-lg px-3 py-2 text-sm hover:underline ${vermelho ? "bg-red-50 text-red-800" : "bg-gray-100 text-gray-800"}`}
+        >
+          <span className="block font-semibold">{posto.nome}</span>
+          <span className="block text-xs">{vermelho ? "Não bateu a meta do mês" : "Farol do mês ainda não informado"}</span>
+        </Link>
+      </li>
+    );
+  };
+
   const principal = emAndamento.find((campanha) => campanha.tipo === "CAMPANHA_MES") ?? emAndamento[0];
   const paleta = corCampanha(principal?.corDestaque ?? "") ?? CORES_CAMPANHA[0];
   const outrosDestaques = emAndamento.filter((campanha) => campanha.id !== principal?.id).slice(0, 3);
@@ -358,23 +375,24 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: P
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-600">
               Precisam de atenção
             </h3>
-            <ul className="space-y-2">
-              {[...precisamAcao, ...semFarol].map((posto) => {
-                const vermelho = posto.status[0]?.farol === "VERMELHO";
-                return (
-                  <li key={posto.id}>
-                    <Link
-                      href={`/postos/${posto.id}`}
-                      className={`block rounded-lg px-3 py-2 text-sm hover:underline ${vermelho ? "bg-red-50 text-red-800" : "bg-gray-100 text-gray-800"}`}
-                    >
-                      <span className="block font-semibold">{posto.nome}</span>
-                      <span className="block text-xs">{vermelho ? "Não bateu a meta do mês" : "Farol do mês ainda não informado"}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            {!precisamAcao.length && !semFarol.length && (
+            {postosAtencao.length > 0 && (
+              <ul className="space-y-2">
+                {postosAtencao.slice(0, limitePostosAtencao).map(itemPostoAtencao)}
+              </ul>
+            )}
+            {postosAtencao.length > limitePostosAtencao && (
+              <details className="group mt-2">
+                <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Ver todos ({postosAtencao.length})</span>
+                  <span className="hidden group-open:inline">Ver menos</span>
+                  <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+                </summary>
+                <ul className="mt-2 space-y-2">
+                  {postosAtencao.slice(limitePostosAtencao).map(itemPostoAtencao)}
+                </ul>
+              </details>
+            )}
+            {postosAtencao.length === 0 && (
               <p className="text-xs text-gray-500">Nenhum posto precisa de atenção este mês.</p>
             )}
           </div>
