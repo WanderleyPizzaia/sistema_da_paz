@@ -40,6 +40,7 @@ export default function ConteudoInstagram({ posts, sincronizadoEm }: { posts: Pu
   const [formato, setFormato] = useState<Formato>("todos");
   const [metrica, setMetrica] = useState<Metrica>("interacoes");
   const [periodo, setPeriodo] = useState("todos");
+  const nomeMetrica = metricas.find(({ id }) => id === metrica)?.nome.toLowerCase();
   const ate = Date.parse(diaLocal.format(new Date(sincronizadoEm)));
   const de = periodo === "todos" ? -Infinity : ate - (Number(periodo) - 1) * 86_400_000;
   const filtrados = posts.filter((post) => {
@@ -124,13 +125,24 @@ export default function ConteudoInstagram({ posts, sincronizadoEm }: { posts: Pu
               <span className="hidden group-open:inline">Recolher ranking</span>
             </summary>
             <ol className="mt-3 max-h-96 list-decimal space-y-2 overflow-y-auto pl-6 text-sm text-gray-800">
-              {ranking.map(({ post, valor }) => (
-                <li key={post.id} className="border-b border-gray-100 py-2 pr-2">
-                  <p className="line-clamp-2 break-words">{post.texto || "Publicação sem legenda"}</p>
-                  <p className="my-1 text-xs text-gray-600">{data.format(new Date(post.publicado))} · {numero.format(valor)}</p>
-                  <LinkPost link={post.link} />
-                </li>
-              ))}
+              {ranking.map(({ post, valor }) => {
+                const publicadoEm = data.format(new Date(post.publicado));
+                const tipo = formatoPublicacao(post);
+                return (
+                  <li key={post.id} className="border-b border-gray-100 py-2 pr-2">
+                    <div className="flex items-start gap-3">
+                      <CapaPublicacao imagem={post.imagem} data={publicadoEm} />
+                      <div className="min-w-0">
+                        <p className="line-clamp-2 break-words font-medium">{post.texto || "Publicação sem legenda"}</p>
+                        <p className="my-1 text-xs text-gray-600">
+                          {tipo && `${tipo === "reel" ? "Reel" : "Post"} · `}{publicadoEm} · {numero.format(valor)} {nomeMetrica}
+                        </p>
+                        <LinkPost link={post.link} />
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </details>
         )}
