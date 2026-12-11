@@ -122,14 +122,9 @@ function PostsInstagram({ posts }: { posts: Publicacao[] }) {
     <ol className="mt-3 space-y-2 pr-2">
       {posts.map((post) => {
         const publicadoEm = data.format(new Date(post.publicado));
-        const descricao = [
-          publicadoEm,
-          post.curtidas === null ? null : `${numero.format(post.curtidas)} curtidas`,
-          post.comentarios === null ? null : `${numero.format(post.comentarios)} comentários`,
-        ].filter(Boolean).join(" · ");
         return (
           <li key={post.id}>
-            <LinhaPublicacaoInstagram post={post} data={publicadoEm} descricao={descricao} />
+            <LinhaPublicacaoInstagram post={post} data={publicadoEm} descricao={publicadoEm} />
           </li>
         );
       })}
