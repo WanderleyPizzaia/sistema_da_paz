@@ -25,6 +25,12 @@ async function sincronizar() {
   return fontes.map((fonte) => `${nomesMeta[fonte]} — ${mensagens[resultado[fonte]]}`).join(" · ");
 }
 
+const coresCanal = {
+  instagram: "bg-gradient-to-br from-fuchsia-800 to-rose-700",
+  facebook: "bg-gradient-to-br from-blue-800 to-blue-700",
+  anuncios: "bg-gradient-to-br from-emerald-800 to-teal-700",
+} satisfies Record<(typeof fontes)[number], string>;
+
 const numero = new Intl.NumberFormat("pt-BR");
 const dataHora = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo",
@@ -77,12 +83,12 @@ export default async function MetaBusinessPage() {
               const valor = dados?.fonte === "anuncios" ? dados.totais?.alcance : dados?.seguidores;
               const unidade = fonte === "anuncios" ? "Alcance pago" : "Seguidores";
               return (
-                <a key={fonte} href={`#${fonte}`} className="rounded-2xl border border-white/25 bg-white/10 p-4 !text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <a key={fonte} href={`#${fonte}`} className={`rounded-2xl border border-white/25 p-4 !text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${coresCanal[fonte]}`}>
                   <span className="flex items-center justify-between gap-2 text-sm font-semibold">
                     {rotuloCanal(fonte)} <span aria-hidden="true">↓</span>
                   </span>
                   <strong className="mt-2 block text-3xl font-semibold tabular-nums">{valor == null ? "—" : numero.format(valor)}</strong>
-                  <span className="mt-1 block text-xs text-blue-100">
+                  <span className="mt-1 block text-xs text-white/90">
                     {!configurado ? "Configuração pendente" : dados?.fonte === "anuncios"
                       ? `${unidade} · ${dataPeriodo(dados.inicio)} a ${dataPeriodo(dados.fim)}`
                       : unidade}
