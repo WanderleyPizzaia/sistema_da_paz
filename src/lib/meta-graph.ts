@@ -112,6 +112,7 @@ const publicacao = z.object({
   publicado: instante,
   curtidas: contagem.nullable(),
   comentarios: contagem.nullable(),
+  formato: z.enum(["post", "reel"]).nullish(),
   imagem: z.string().nullish().transform((valor) => urlInstagram(valor, "imagem")),
   link: z.string().nullish().transform((valor) => urlInstagram(valor, "publicacao")),
 });
@@ -168,6 +169,7 @@ export async function coletarMeta(fonte: Fonte, config: Config) {
       id, caption: z.string().optional(), timestamp: instante,
       like_count: contagem.optional(), comments_count: contagem.optional(),
       media_type: z.string().optional(),
+      media_product_type: z.string().optional(),
       media_url: z.string().nullish(),
       thumbnail_url: z.string().nullish(),
       permalink: z.string().nullish(),
@@ -175,7 +177,7 @@ export async function coletarMeta(fonte: Fonte, config: Config) {
     const [conta, publicacoes] = await Promise.all([
       consultar(ativo, { fields: "username,followers_count" }).then(perfil.parse),
       listar(consultar, `${ativo}/media`, {
-        fields: "id,caption,timestamp,like_count,comments_count,media_type,media_url,thumbnail_url,permalink", limit: "50",
+        fields: "id,caption,timestamp,like_count,comments_count,media_type,media_product_type,media_url,thumbnail_url,permalink", limit: "50",
       }, midia, 50),
     ]);
     return snapshotMeta.parse({
@@ -183,6 +185,7 @@ export async function coletarMeta(fonte: Fonte, config: Config) {
       publicacoes: publicacoes.map((p) => ({
         id: p.id, texto: (p.caption ?? "").slice(0, 1000), publicado: p.timestamp,
         curtidas: p.like_count ?? null, comentarios: p.comments_count ?? null,
+        formato: p.media_product_type === "REELS" ? "reel" : p.media_type ? "post" : null,
         imagem: p.media_type === "VIDEO" ? p.thumbnail_url : p.media_url,
         link: p.permalink,
       })),

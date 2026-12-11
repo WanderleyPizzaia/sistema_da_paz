@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { configMeta, fontes, nomesMeta, snapshotMeta } from "@/lib/meta-graph";
 import { sincronizarMeta } from "@/lib/meta-sync";
 import SemAcesso from "@/components/SemAcesso";
+import ConteudoInstagram from "./ConteudoInstagram";
 import RelatorioSocial from "./RelatorioSocial";
 import SincronizarForm from "./SincronizarForm";
 
@@ -46,6 +47,10 @@ export default async function MetaBusinessPage() {
     return { fonte, configurado: Boolean(config), registro, dados: dados.success ? dados.data : null };
   }));
 
+  const instagram = ativos.find((ativo) => ativo.dados?.fonte === "instagram");
+  const dadosInstagram = instagram?.dados?.fonte === "instagram" ? instagram.dados : null;
+  const sincronizadoEm = instagram?.registro?.sincronizado?.toISOString();
+
   return (
     <div className="min-h-screen bg-[#f4f5fa] text-gray-900">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4 lg:px-8">
@@ -59,7 +64,14 @@ export default async function MetaBusinessPage() {
       <div className="max-w-[1240px] space-y-6 p-5 lg:px-8 lg:py-7">
         <section aria-labelledby="resumo-canais" className="relative isolate overflow-hidden rounded-[20px] bg-gradient-to-br from-[#30439b] to-[#1e2962] p-5 text-white shadow-[0_14px_32px_#293d8d40] lg:p-7">
           <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-24 -z-10 size-80 rounded-full bg-white/5" />
-          <h2 id="resumo-canais" className="text-2xl font-semibold tracking-tight">Visão geral dos canais</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="resumo-canais" className="text-2xl font-semibold tracking-tight">Visão geral dos canais</h2>
+            {dadosInstagram && (
+              <a href="#conteudo" className="rounded-lg border border-white/25 px-3 py-2 text-sm font-semibold !text-white hover:bg-white/15">
+                Ver desempenho do conteúdo <span aria-hidden="true">↓</span>
+              </a>
+            )}
+          </div>
           <nav aria-label="Canais do relatório" className="mt-4 grid gap-3 sm:grid-cols-3">
             {ativos.map(({ fonte, dados, configurado }) => {
               const valor = dados?.fonte === "anuncios" ? dados.totais?.alcance : dados?.seguidores;
@@ -71,13 +83,19 @@ export default async function MetaBusinessPage() {
                   </span>
                   <strong className="mt-2 block text-3xl font-semibold tabular-nums">{valor == null ? "—" : numero.format(valor)}</strong>
                   <span className="mt-1 block text-xs text-blue-100">
-                    {configurado ? unidade : "Configuração pendente"}
+                    {!configurado ? "Configuração pendente" : dados?.fonte === "anuncios"
+                      ? `${unidade} · ${dataPeriodo(dados.inicio)} a ${dataPeriodo(dados.fim)}`
+                      : unidade}
                   </span>
                 </a>
               );
             })}
           </nav>
         </section>
+
+        {dadosInstagram && sincronizadoEm && (
+          <ConteudoInstagram posts={dadosInstagram.publicacoes} sincronizadoEm={sincronizadoEm} />
+        )}
 
         {ativos.map(({ fonte, configurado, registro, dados }) => (
           <section id={fonte} key={fonte} aria-labelledby={`titulo-${fonte}`} className="min-w-0 scroll-mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white">

@@ -1,9 +1,8 @@
-import CapaPublicacao from "./CapaPublicacao";
 import Donut from "@/components/Donut";
 import type { snapshotMeta } from "@/lib/meta-graph";
 
 type Social = Exclude<ReturnType<typeof snapshotMeta.parse>, { fonte: "anuncios" }>;
-type Publicacao = Social["publicacoes"][number];
+export type Publicacao = Social["publicacoes"][number];
 
 const numero = new Intl.NumberFormat("pt-BR");
 const data = new Intl.DateTimeFormat("pt-BR", {
@@ -27,11 +26,6 @@ export default function RelatorioSocial({ dados }: { dados: Social }) {
   const posts = [...dados.publicacoes].sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado));
   const curtidas = totalDisponivel(posts, "curtidas");
   const comentarios = totalDisponivel(posts, "comentarios");
-  const comInteracoes = posts.filter((post) => post.curtidas !== null && post.comentarios !== null);
-  const porInteracoes = [...comInteracoes].sort((a, b) =>
-    ((b.curtidas ?? 0) + (b.comentarios ?? 0)) - ((a.curtidas ?? 0) + (a.comentarios ?? 0)),
-  );
-
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -74,37 +68,6 @@ export default function RelatorioSocial({ dados }: { dados: Social }) {
               ) : <p className="text-sm text-gray-500">Curtidas e comentários indisponíveis nesta importação.</p>}
             </section>
           </div>
-          {porInteracoes.length > 0 && (
-            <section className="rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
-              <h3 className="text-xl font-bold tracking-tight text-gray-900">Publicações com mais interações</h3>
-              <p className="mt-1 text-sm text-gray-600">Curtidas e comentários somados em {comInteracoes.length} publicações com ambas as métricas.</p>
-              <ol className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {porInteracoes.slice(0, 3).map((post, index) => (
-                  <li key={post.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
-                    <CapaPublicacao imagem={post.imagem} data={data.format(new Date(post.publicado))} posicao={index + 1} />
-                    <div className="flex flex-1 flex-col p-4">
-                      <p className="line-clamp-3 break-words text-sm leading-relaxed text-gray-800">{post.texto || "Publicação sem legenda"}</p>
-                      <dl className="mb-4 mt-auto grid grid-cols-2 gap-2 pt-4">
-                        <div className="rounded-lg bg-gray-50 p-2.5">
-                          <dt className="text-xs text-gray-600">Curtidas</dt>
-                          <dd className="font-bold tabular-nums text-gray-900">{numero.format(post.curtidas ?? 0)}</dd>
-                        </div>
-                        <div className="rounded-lg bg-gray-50 p-2.5">
-                          <dt className="text-xs text-gray-600">Comentários</dt>
-                          <dd className="font-bold tabular-nums text-gray-900">{numero.format(post.comentarios ?? 0)}</dd>
-                        </div>
-                      </dl>
-                      {post.link && (
-                        <a href={post.link} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-semibold text-gray-900 underline decoration-[#304299] underline-offset-4">
-                          Abrir no Instagram <span aria-hidden="true">↗</span>
-                        </a>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
           <details className={painel}>
             <summary className="cursor-pointer text-sm font-semibold text-gray-900">Ver todas as publicações importadas</summary>
             <div className="max-h-96 overflow-y-auto"><Posts posts={posts} /></div>
