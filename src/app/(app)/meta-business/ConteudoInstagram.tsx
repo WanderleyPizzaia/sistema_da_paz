@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CapaPublicacao from "./CapaPublicacao";
+import LinhaPublicacaoInstagram, { LinkPostInstagram } from "./LinhaPublicacaoInstagram";
 import type { Publicacao } from "./RelatorioSocial";
 
 const numero = new Intl.NumberFormat("pt-BR");
@@ -107,7 +108,7 @@ export default function ConteudoInstagram({ posts, sincronizadoEm }: { posts: Pu
                       </div>
                     ))}
                   </dl>
-                  <LinkPost link={post.link} />
+                  <LinkPostInstagram link={post.link} />
                 </div>
               </li>
             ))}
@@ -129,17 +130,9 @@ export default function ConteudoInstagram({ posts, sincronizadoEm }: { posts: Pu
                 const publicadoEm = data.format(new Date(post.publicado));
                 const tipo = formatoPublicacao(post);
                 return (
-                  <li key={post.id} className="border-b border-gray-100 py-2 pr-2">
-                    <div className="flex items-start gap-3">
-                      <CapaPublicacao imagem={post.imagem} data={publicadoEm} />
-                      <div className="min-w-0">
-                        <p className="line-clamp-2 break-words font-medium">{post.texto || "Publicação sem legenda"}</p>
-                        <p className="my-1 text-xs text-gray-600">
-                          {tipo && `${tipo === "reel" ? "Reel" : "Post"} · `}{publicadoEm} · {numero.format(valor)} {nomeMetrica}
-                        </p>
-                        <LinkPost link={post.link} />
-                      </div>
-                    </div>
+                  <li key={post.id} className="py-1 pr-2 marker:font-semibold">
+                    <LinhaPublicacaoInstagram post={post} data={publicadoEm} resumir
+                      descricao={`${tipo ? `${tipo === "reel" ? "Reel" : "Post"} · ` : ""}${publicadoEm} · ${numero.format(valor)} ${nomeMetrica ?? ""}`} />
                   </li>
                 );
               })}
@@ -148,13 +141,5 @@ export default function ConteudoInstagram({ posts, sincronizadoEm }: { posts: Pu
         )}
       </div>
     </section>
-  );
-}
-
-function LinkPost({ link }: { link: string | null }) {
-  return link && (
-    <a href={link} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-semibold text-gray-900 underline decoration-[#304299] underline-offset-4">
-      Abrir no Instagram <span aria-hidden="true">↗</span>
-    </a>
   );
 }

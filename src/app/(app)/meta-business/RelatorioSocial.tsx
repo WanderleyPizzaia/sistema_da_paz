@@ -1,4 +1,5 @@
 import Donut from "@/components/Donut";
+import LinhaPublicacaoInstagram from "./LinhaPublicacaoInstagram";
 import type { snapshotMeta } from "@/lib/meta-graph";
 
 type Social = Exclude<ReturnType<typeof snapshotMeta.parse>, { fonte: "anuncios" }>;
@@ -70,7 +71,9 @@ export default function RelatorioSocial({ dados }: { dados: Social }) {
           </div>
           <details className={painel}>
             <summary className="cursor-pointer text-sm font-semibold text-gray-900">Ver todas as publicações importadas</summary>
-            <div className="max-h-96 overflow-y-auto"><Posts posts={posts} /></div>
+            <div className="max-h-96 overflow-y-auto">
+              {dados.fonte === "instagram" ? <PostsInstagram posts={posts} /> : <Posts posts={posts} />}
+            </div>
           </details>
         </>
       )}
@@ -111,6 +114,26 @@ function PublicacoesPorMes({ posts }: { posts: Publicacao[] }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+function PostsInstagram({ posts }: { posts: Publicacao[] }) {
+  return (
+    <ol className="mt-3 space-y-2 pr-2">
+      {posts.map((post) => {
+        const publicadoEm = data.format(new Date(post.publicado));
+        const descricao = [
+          publicadoEm,
+          post.curtidas === null ? null : `${numero.format(post.curtidas)} curtidas`,
+          post.comentarios === null ? null : `${numero.format(post.comentarios)} comentários`,
+        ].filter(Boolean).join(" · ");
+        return (
+          <li key={post.id}>
+            <LinhaPublicacaoInstagram post={post} data={publicadoEm} descricao={descricao} />
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
